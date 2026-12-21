@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\LedgerAccountType;
 use App\Http\Controllers\Controller;
 use App\Models\LedgerAccount;
 use App\Models\LedgerEntry;
@@ -76,7 +77,10 @@ class ReconciliationController extends Controller
             ->whereNotIn('account_id', LedgerAccount::query()->select('id'))
             ->count();
 
+        // Only member accounts own a wallet. The SYSTEM accounts (funding, escrow,
+        // payout) never do, so they are not orphans.
         $accountsWithoutWallet = LedgerAccount::query()
+            ->where('account_type', LedgerAccountType::USER->value)
             ->whereNotIn('id', Wallet::query()->select('account_id'))
             ->count();
 
