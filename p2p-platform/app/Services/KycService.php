@@ -161,7 +161,11 @@ final class KycService
         }
 
         $this->audit->record(
-            $decision === KycStatus::APPROVED ? 'KYC_APPROVED' : 'KYC_REJECTED',
+            match ($decision) {
+                KycStatus::APPROVED => 'KYC_APPROVED',
+                KycStatus::REJECTED => 'KYC_REJECTED',
+                default => 'KYC_REVIEW_STARTED',
+            },
             $actor,
             KycSubmission::class,
             $submission->id,
