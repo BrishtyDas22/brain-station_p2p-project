@@ -236,6 +236,19 @@ class KycWorkflowTest extends TestCase
         ]);
     }
 
+    public function test_starting_a_review_is_not_audited_as_a_rejection()
+    {
+        $admin = User::factory()->admin()->create();
+        $customer = User::factory()->create();
+        $this->actingAs($customer)->post(route('kyc.store'), $this->payload());
+        $submission = KycSubmission::query()->where('user_id', $customer->id)->firstOrFail();
+
+        $this->actingAs($admin)->post(route('admin.kyc.review', $submission));
+
+        $this->assertDatabaseHas('audit_records', ['action' => 'KYC_REVIEW_STARTED']);
+        $this->assertDatabaseMissing('audit_records', ['action' => 'KYC_REJECTED']);
+    }
+
     public function test_the_audit_sequence_is_gapless_and_unique()
     {
         $admin = User::factory()->admin()->create();
